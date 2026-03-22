@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى ثموتي 🐝💛</title>
+    <style>
+        /* ==========================================================================
+           1. إعدادات عامة ومتغيرات الألوان
+           ========================================================================== */
+        :root {
+            --sky-blue: #87CEEB;
+            --gold: #FFD700;
+            --gold-hover: #FFC107;
+            --turquoise: #40E0D0;
+            --turquoise-glow: rgba(64, 224, 208, 0.6);
+            --text-dark: #333333;
+            --white: #ffffff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--sky-blue);
+            font-family: var(--font-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* ==========================================================================
+           2. خلفية غيوم البيكسل (Pixel Clouds)
+           ========================================================================== */
+        .clouds-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .pixel-cloud {
+            position: absolute;
+            background: white;
+            box-shadow: 
+                20px 0 0 white, 40px 0 0 white, 60px 0 0 white,
+                0 20px 0 white, 20px 20px 0 white, 40px 20px 0 white, 60px 20px 0 white, 80px 20px 0 white,
+                20px 40px 0 white, 40px 40px 0 white, 60px 40px 0 white;
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+            animation: floatClouds linear infinite;
+        }
+
+        .cloud-1 { top: 10%; left: -150px; transform: scale(1.5); animation-duration: 40s; }
+        .cloud-2 { top: 30%; left: -200px; transform: scale(1); animation-duration: 55s; animation-delay: 5s; }
+        .cloud-3 { top: 60%; left: -250px; transform: scale(2); opacity: 0.6; animation-duration: 70s; }
+        .cloud-4 { top: 80%; left: -100px; transform: scale(0.8); animation-duration: 35s; animation-delay: 15s; }
+        .cloud-5 { top: 20%; left: -300px; transform: scale(1.2); opacity: 0.7; animation-duration: 50s; animation-delay: 20s; }
+
+        @keyframes floatClouds {
+            0% { left: -300px; }
+            100% { left: 110vw; }
+        }
+
+        /* ==========================================================================
+           3. شبكة خلية النحل (Honeycomb Grid 4x4)
+           ========================================================================== */
+        .honeycomb-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.2));
+            transform: scale(0.9);
+        }
+
+        .honeycomb-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: -25px;
+        }
+
+        .honeycomb-row:nth-child(even) {
+            transform: translateX(45px);
+        }
+
+        .hexagon {
+            width: 90px;
+            height: 100px;
+            background-color: var(--gold);
+            margin: 0 5px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .hexagon:hover {
+            background-color: var(--gold-hover);
+            transform: scale(1.1);
+            z-index: 2;
+        }
+
+        .hexagon.read {
+            background-color: var(--turquoise);
+            box-shadow: 0 0 20px var(--turquoise-glow);
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.2); }
+        }
+
+        .hex-content {
+            font-size: 24px;
+            font-weight: bold;
+            color: rgba(0,0,0,0.4);
+            transition: color 0.3s ease;
+        }
+        
+        .hexagon.read .hex-content {
+            color: var(--white);
+        }
+
+        /* ==========================================================================
+           4. نافذة الرسائل المنبثقة (Modal/Card)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .message-card {
+            background: var(--white);
+            width: 90%;
+            max-width: 450px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: translateY(50px) scale(0.8);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            border: 4px solid var(--turquoise);
+        }
+
+        .modal-overlay.active .message-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .message-title {
+            color: var(--turquoise);
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .message-body {
+            font-size: 20px;
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            background-color: var(--turquoise);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 5px 15px rgba(64, 224, 208, 0.4);
+        }
+
+        /* ==========================================================================
+           5. نظام مطر الإيموجي (Emoji Rain)
+           ========================================================================== */
+        #emoji-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* ==========================================================================
+           6. الحقوق
+           ========================================================================== */
+        .footer-rights {
+            position: fixed;
+            bottom: 15px;
+            left: 20px;
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            direction: rtl;
+            text-align: left;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .honeycomb-wrapper { transform: scale(0.75); }
+            .message-card { padding: 30px 20px; }
+            .message-body { font-size: 18px; }
+            .footer-rights { font-size: 10px; left: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clouds-container">
+        <div class="pixel-cloud cloud-1"></div>
+        <div class="pixel-cloud cloud-2"></div>
+        <div class="pixel-cloud cloud-3"></div>
+        <div class="pixel-cloud cloud-4"></div>
+        <div class="pixel-cloud cloud-5"></div>
+    </div>
+
+    <div class="honeycomb-wrapper" id="honeycomb-container"></div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="message-card">
+            <div class="message-title" id="msg-title">🐝 رسالة من بابيتو حثام</div>
+            <div class="message-body" id="msg-body"></div>
+            <button class="close-btn" onclick="closeModal()">أكمل القراءة 💛</button>
+        </div>
+    </div>
+
+    <canvas id="emoji-canvas"></canvas>
+
+    <div class="footer-rights">
+        (الطراز 36 )<br>
+        (من حسام الى فاطمه حبيبتي كل عام وانتي بخير هذه المحاولة رقم 36 واخيرا نجحت)
+    </div>
+
+    <script>
+        const messages = [
+            "نتذكر أول لقاء؟ عركة بالنت وكلمتك اللي مستحيل أنساها 'حسام الطفل الخايس💋'.. من هنا بدأ كل شيء يا ثموتي.",
+            "من أول لحظة دخلتي جوي بدون أسئلة.. تقبلتيني مثل ما أنا، وكنتي دايماً مثيرة وتخطفين قلبي.",
+            "تهاوشنا كثير، بس كل هوشة كانت تقربنا أكثر.. حبيت أخلاقك وطيبتك وكيف ندير علاقتنا باحترام.",
+            "احتويتيني، وقفتي معي وسندتيني.. كنتي حنونة وتتحملين أسلوبي السيء أحياناً.. شكراً يا أماني.",
+            "دايماً تقولين أنك تحبيني لأني صادق ولطيف ومثير.. وأنا أحبك لأنك كل شيء جميل بحياتي يا بابيتو حثام.",
+            "مستحيل أنسى ذاك اليوم اللي فجأة قلتي لي فيه 'انطيني طيزك😭😭' 🙃.. ضحكت من كل قلبي يا مجنونتي.",
+            "مرة كنت أمشي وتخيلتك تبتسمين، حسيت إني ولدك ومملوكك.. يوم دريت إنه خيال وعلمتك، قلتي 'أحبك'.",
+            "تدرين إنك لما تحطين إيموجي '🙂' أصير أحبك أكثر وأكثر؟ تفاصيلك الصغيرة تجنني وتأسرني.",
+            "ما في شيء منك 'بسيط'.. كل شيء تسوينه عظيم، وما أقدر أجازيك عليه.. الله يجازيك عني كل خير.",
+            "مرينا بلحظات صعبة كثير.. كنت ألجأ لربي، وكنتِ إنتي تكتمين بقلبك يا مسكينة.. آسف على كل لحظة تعبتك فيها.",
+            "أخاف أخسر حنانك وطيبتك.. لأني فرطت كثير وأغلاطتي كثرت.. يا رب سامحني، وأنا أتأسف لك من كل قلبي.",
+            "أتمنى لنا الخير بالدنيا والآخرة.. نهايتنا راح تكون سعيدة بإذن الله، أو بالأصح 'بداية جديدة' لحياة أجمل.",
+            "زوجة؟ إي نعم زوجة.. هذا هو مكاني ومكانك، وهذا هو المستقبل اللي أشوفه معك يا فاطمة.",
+            "إنتي تفهمين كل شيء عني بدون ما أتكلم.. إنتي مو بس حبيبتي، إنتي كل شيء بالنسبة لي.",
+            "الله يجازيك بدلاً مني يا أمي، وأمني، وأماني، وروحي، وكل كياني.. أسعدك الله واحتواك كما كنتِ تفعلين معي يا طفلة.",
+            "كل عام وأنتي بخير يا فاطمة.. أحبك لآخر يوم بعمري.. (جاهزة للمفاجأة؟) 💋🐝🍓🥥"
+        ];
+
+        let unreadCount = messages.length;
+        let clickedHexagons = new Set();
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function playClickSound() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playSuccessSound() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            const notes = [440, 554.37, 659.25, 880];
+            notes.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + index * 0.1);
+                gain.gain.setValueAtTime(0, audioCtx.currentTime + index * 0.1);
+                gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + index * 0.1 + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + index * 0.1 + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + index * 0.1);
+                osc.stop(audioCtx.currentTime + index * 0.1 + 0.3);
+            });
+        }
+
+        const container = document.getElementById('honeycomb-container');
+        let messageIndex = 0;
+        for (let row = 0; row < 4; row++) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'honeycomb-row';
+            for (let col = 0; col < 4; col++) {
+                const hex = document.createElement('div');
+                hex.className = 'hexagon';
+                hex.dataset.id = messageIndex;
+                const content = document.createElement('div');
+                content.className = 'hex-content';
+                content.innerText = '🛑';
+                hex.appendChild(content);
+                hex.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    playClickSound();
+                    if (!clickedHexagons.has(id)) {
+                        this.classList.add('read');
+                        this.querySelector('.hex-content').innerText = '💛';
+                        clickedHexagons.add(id);
+                        unreadCount--;
+                    }
+                    showModal(id);
+                });
+                rowDiv.appendChild(hex);
+                messageIndex++;
+            }
+            container.appendChild(rowDiv);
+        }
+
+        const modal = document.getElementById('modal');
+        const msgBody = document.getElementById('msg-body');
+        function showModal(id) {
+            msgBody.innerText = messages[id];
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            if (unreadCount === 0 && !rainStarted) startEmojiRain();
+        }
+
+        let rainStarted = false;
+        const canvas = document.getElementById('emoji-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const emojiList = ['💋', '🐝', '🍓', '🥥'];
+        class EmojiParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = -50 - Math.random() * 100;
+                this.emoji = emojiList[Math.floor(Math.random() * emojiList.length)];
+                this.size = Math.random() * 20 + 20;
+                this.speedY = Math.random() * 3 + 2;
+                this.speedX = (Math.random() - 0.5) * 2;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 5;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height + 50) {
+                    this.y = -50;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.font = `${this.size}px Arial`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(this.emoji, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function startEmojiRain() {
+            rainStarted = true;
+            playSuccessSound();
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => { particles.push(new EmojiParticle()); }, i * 20);
+            }
+            animateRain();
+        }
+
+        function animateRain() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateRain);
+        }
+    </script>
+</body>
+</html>
